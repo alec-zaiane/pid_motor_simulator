@@ -1,0 +1,10 @@
+[package]
+name = "rover_motor_sim"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = "0.4.43"
+inquire = "0.9.3"
+plotly = "0.14.0"
+uom = "0.37.0"
