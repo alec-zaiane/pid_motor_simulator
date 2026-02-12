@@ -11,7 +11,7 @@ impl Chart<Message> for SimulationResult {
         use plotters::prelude::*;
 
         let x_range = 0.0..self.total_time_seconds;
-        let y_range = -10.0..10.0; // TODO make this dynamic based on the data
+        let y_range = -15.0..15.0;
 
         let mut chart = chart
             .x_label_area_size(40)

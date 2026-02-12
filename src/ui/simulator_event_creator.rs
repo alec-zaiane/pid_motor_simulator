@@ -15,7 +15,6 @@ pub enum SimulatorEventType {
 
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SimulatorEventCreatorState {
-    // TODO use the actual at_time for this instead of 0.0..=100.0
     at_time_seconds_slider: f64,
     type_of_event: SimulatorEventType,
     target_value: f64,
@@ -92,7 +91,7 @@ pub fn update(state: &mut SimulatorEventCreatorState, message: Message) -> Optio
                 },
             };
             let event = SimulatorEvent {
-                at_time_seconds: state.at_time_seconds_slider, // TODO convert this to actual time
+                at_time_seconds: state.at_time_seconds_slider,
                 target,
             };
             Some(Message::EventCreated(event))

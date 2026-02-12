@@ -57,6 +57,8 @@ impl SimulatorState {
             at_time_seconds,
             target,
         });
+        self.events
+            .sort_by(|a, b| a.at_time_seconds.partial_cmp(&b.at_time_seconds).unwrap());
     }
 
     pub fn remove_event(&mut self, at_time_seconds: f64) {
@@ -86,13 +88,7 @@ impl SimulatorState {
             total: 0.0,
         };
 
-        // Sorting each simulation isn't super efficient :( TODO move to sort on insert
-        let sorted_events = {
-            let mut events = self.events.clone();
-            events.sort_by(|a, b| a.at_time_seconds.partial_cmp(&b.at_time_seconds).unwrap());
-            events
-        };
-        let mut events_iter = sorted_events.iter().peekable();
+        let mut events_iter = self.events.iter().peekable();
 
         for _ in 0..steps {
             // apply any active target for the current time
