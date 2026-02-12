@@ -60,8 +60,9 @@ impl SimulatorState {
     }
 
     pub fn remove_event(&mut self, at_time_seconds: f64) {
+        const EPSILON: f64 = 1e-9;
         self.events
-            .retain(|event| event.at_time_seconds != at_time_seconds);
+            .retain(|event| (event.at_time_seconds - at_time_seconds).abs() > EPSILON);
     }
 
     fn get_active_target(&self, time_seconds: f64) -> Option<Target> {
@@ -84,6 +85,7 @@ impl SimulatorState {
         let sim_start = Instant::now();
 
         // deterministic stepping loop
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let steps = (self.length_seconds / dt_seconds).ceil() as usize;
         let mut last_pid_return = PidReturn {
             p: 0.0,

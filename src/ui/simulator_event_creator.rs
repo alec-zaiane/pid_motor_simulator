@@ -61,8 +61,8 @@ pub fn view(
 
     let value_entry_labeled = row![value_entry, text(target_label)].spacing(10);
 
-    let create_button: iced::widget::Button<'_, Message> = button("Create Event")
-        .on_press(Message::CreateButtonPressed);
+    let create_button: iced::widget::Button<'_, Message> =
+        button("Create Event").on_press(Message::CreateButtonPressed);
 
     column![time_slider, pos, vel, value_entry_labeled, create_button].into()
 }
@@ -75,14 +75,7 @@ pub fn update(state: &mut SimulatorEventCreatorState, message: Message) -> Optio
         }
         Message::RadioChanged(event_type) => {
             state.type_of_event = event_type;
-            match event_type {
-                SimulatorEventType::PositionTarget => {
-                    state.target_value = 0.0;
-                }
-                SimulatorEventType::VelocityTarget => {
-                    state.target_value = 0.0;
-                }
-            }
+            state.target_value = 0.0;
             None
         }
         Message::TargetValueChanged(value) => {

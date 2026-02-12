@@ -11,6 +11,7 @@ use super::{SimulationResult, SimulatorState};
 
 use plotters_iced::ChartWidget;
 
+#[allow(clippy::enum_variant_names)]
 pub enum SimulatorMessage {
     EventCreatorMessage(simulator_event_creator::Message),
     VelocityPidMessage(pid_weights_entry::PidWeightsEntryMessage),
@@ -47,7 +48,7 @@ impl Default for SimulatorMain {
         }
     }
 }
-pub fn view<'a>(state: &'a SimulatorMain) -> iced::Element<'a, SimulatorMessage> {
+pub fn view(state: &SimulatorMain) -> iced::Element<'_, SimulatorMessage> {
     let title = text("Motor PID Simulator").size(40);
 
     let event_creator_view =
@@ -85,15 +86,14 @@ pub fn update(state: &mut SimulatorMain, message: SimulatorMessage) {
         SimulatorMessage::EventCreatorMessage(msg) => {
             if let Some(event_msg) =
                 simulator_event_creator::update(&mut state.event_creator_state, msg)
+                && let simulator_event_creator::Message::EventCreated(event) = event_msg
             {
-                if let simulator_event_creator::Message::EventCreated(event) = event_msg {
-                    state.state.add_event(event.at_time_seconds, event.target);
-                    dbg!("Added event", &event);
-                    println!(
-                        "{} event(s) in the simulator state",
-                        state.state.events.len()
-                    );
-                }
+                state.state.add_event(event.at_time_seconds, event.target);
+                dbg!("Added event", &event);
+                println!(
+                    "{} event(s) in the simulator state",
+                    state.state.events.len()
+                );
             }
         }
         SimulatorMessage::VelocityPidMessage(msg) => {
@@ -112,7 +112,7 @@ pub fn update(state: &mut SimulatorMain, message: SimulatorMessage) {
                 motor_controller.position_pid.weight.kd = state.position_pid_state.d_weight;
             }
         }
-    };
+    }
 
     // update the simulation here, I know it's yucky
     if let Some(motor_controller) = &mut state.motor_controller {
