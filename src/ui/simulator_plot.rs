@@ -1,6 +1,7 @@
-use plotters_iced::{Chart, ChartWidget, DrawingBackend, ChartBuilder};
+use iced::Element;
+use plotters_iced::{Chart, ChartBuilder, ChartWidget, DrawingBackend};
 
-use crate::simulator::{SimulatorState, SimulatorEvent, SimulationResult, MotorControlTimeStep};
+use crate::simulator::{MotorControlTimeStep, SimulationResult, SimulatorEvent, SimulatorState};
 
 pub enum Message {}
 
@@ -36,7 +37,7 @@ impl Chart<Message> for SimulationResult {
             .expect("Failed to draw position line")
             .label("Position (rad)")
             .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &RED));
-        
+
         chart
             .draw_series(LineSeries::new(
                 self.time_steps
@@ -58,6 +59,14 @@ impl Chart<Message> for SimulationResult {
             .expect("Failed to draw power line")
             .label("Applied Power (W)")
             .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &GREEN));
+    }
+}
 
+impl<'a> SimulationResult {
+    pub fn view(&'a self) -> Element<'a, Message> {
+        ChartWidget::new(self)
+            .height(iced::Length::Fixed(400.0))
+            .width(iced::Length::Fill)
+            .into()
     }
 }

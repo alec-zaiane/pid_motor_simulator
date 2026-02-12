@@ -30,7 +30,10 @@ pub enum Message {
     EventCreated(SimulatorEvent),
 }
 
-pub fn view(state: &SimulatorEventCreatorState, true_time_max_seconds:f64) -> Element<'_, Message> {
+pub fn view(
+    state: &SimulatorEventCreatorState,
+    true_time_max_seconds: f64,
+) -> Element<'_, Message> {
     let target_label = match state.type_of_event {
         SimulatorEventType::PositionTarget => "Target Angle (rad)",
         SimulatorEventType::VelocityTarget => "Target Angular Velocity (rad/s)",
@@ -54,11 +57,11 @@ pub fn view(state: &SimulatorEventCreatorState, true_time_max_seconds:f64) -> El
         Message::RadioChanged,
     );
     let value_entry: NumberInput<'_, f64, Message> =
-        NumberInput::new(&state.target_value, .., Message::TargetValueChanged).into();
+        NumberInput::new(&state.target_value, .., Message::TargetValueChanged);
 
     let value_entry_labeled = row![value_entry, text(target_label)].spacing(10);
 
-    let create_button:iced::widget::Button<'_, Message> = button("Create Event")
+    let create_button: iced::widget::Button<'_, Message> = button("Create Event")
         .on_press(Message::CreateButtonPressed)
         .into();
 
@@ -102,8 +105,6 @@ pub fn update(state: &mut SimulatorEventCreatorState, message: Message) -> Optio
             };
             Some(Message::EventCreated(event))
         }
-        Message::EventCreated(event) => {
-            None
-        }
+        Message::EventCreated(event) => None,
     }
 }

@@ -1,5 +1,5 @@
-use crate::pid_controller::PidReturn;
 use crate::motor_controller::{MotorController, Target};
+use crate::pid_controller::PidReturn;
 use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone)]
@@ -10,7 +10,6 @@ pub struct SimulatorState {
     pub simulation_hz: f64,
     pub pid_update_hz: f64,
 }
-
 
 #[derive(Debug, Clone)]
 pub struct SimulatorEvent {
@@ -31,6 +30,15 @@ pub struct MotorControlTimeStep {
 pub struct SimulationResult {
     pub total_time_seconds: f64,
     pub time_steps: Vec<MotorControlTimeStep>,
+}
+
+impl SimulationResult {
+    pub fn empty(length_seconds: f64) -> SimulationResult {
+        SimulationResult {
+            total_time_seconds: length_seconds,
+            time_steps: Vec::new(),
+        }
+    }
 }
 
 impl SimulatorState {
@@ -66,7 +74,7 @@ impl SimulatorState {
             .map(|event| event.target)
     }
 
-        pub fn simulate(&self, motor_controller: &mut MotorController) -> SimulationResult {
+    pub fn simulate(&self, motor_controller: &mut MotorController) -> SimulationResult {
         let mut time_steps = Vec::new();
         let dt_seconds = 1.0 / self.simulation_hz;
         let pid_update_interval = 1.0 / self.pid_update_hz;
@@ -77,7 +85,12 @@ impl SimulatorState {
 
         // deterministic stepping loop
         let steps = (self.length_seconds / dt_seconds).ceil() as usize;
-        let mut last_pid_return = PidReturn { p: 0.0, i: 0.0, d: 0.0, total: 0.0 };
+        let mut last_pid_return = PidReturn {
+            p: 0.0,
+            i: 0.0,
+            d: 0.0,
+            total: 0.0,
+        };
 
         for _ in 0..steps {
             // apply any active target for the current time
@@ -117,5 +130,4 @@ impl SimulatorState {
             time_steps,
         }
     }
-
 }
