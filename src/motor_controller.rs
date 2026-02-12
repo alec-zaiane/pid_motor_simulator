@@ -68,13 +68,4 @@ impl MotorController {
     pub fn tick_motor(&mut self, dt_seconds: f64) {
         self.motor.tick(dt_seconds);
     }
-
-    pub fn print_state(&self) {
-        println!(
-            "Position: {:.2} rad, Velocity: {:.2} rad/s, Applied Power: {:.2} W",
-            self.motor.position_rad,
-            self.motor.angular_velocity_rad_s,
-            self.motor.applied_power_watts
-        );
-    }
 }

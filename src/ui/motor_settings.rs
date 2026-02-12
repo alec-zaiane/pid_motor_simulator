@@ -20,28 +20,28 @@ impl Default for MotorSettingsState {
 
 #[derive(Debug, Clone, Copy)]
 pub enum MotorSettingsMessage {
-    MaxPowerChanged(f64),
-    FrictionDragChanged(f64),
-    AngularMomentChanged(f64),
+    MaxPower(f64),
+    FrictionDrag(f64),
+    AngularMoment(f64),
 }
 
 pub fn view(state: &MotorSettingsState) -> Element<'_, MotorSettingsMessage> {
     let max_power_slider = slider(
         0.1..=15.0,
         state.max_power_watts,
-        MotorSettingsMessage::MaxPowerChanged,
+        MotorSettingsMessage::MaxPower,
     )
     .step(0.1);
     let friction_drag_slider = slider(
         0.0..=1.0,
         state.friction_drag,
-        MotorSettingsMessage::FrictionDragChanged,
+        MotorSettingsMessage::FrictionDrag,
     )
     .step(0.01);
     let angular_moment_slider = slider(
         0.1..=5.0,
         state.angulat_moment_kgm2,
-        MotorSettingsMessage::AngularMomentChanged,
+        MotorSettingsMessage::AngularMoment,
     )
     .step(0.1);
 
@@ -71,8 +71,8 @@ pub fn view(state: &MotorSettingsState) -> Element<'_, MotorSettingsMessage> {
 
 pub fn update(state: &mut MotorSettingsState, message: MotorSettingsMessage) {
     match message {
-        MotorSettingsMessage::MaxPowerChanged(value) => state.max_power_watts = value,
-        MotorSettingsMessage::FrictionDragChanged(value) => state.friction_drag = value,
-        MotorSettingsMessage::AngularMomentChanged(value) => state.angulat_moment_kgm2 = value,
+        MotorSettingsMessage::MaxPower(value) => state.max_power_watts = value,
+        MotorSettingsMessage::FrictionDrag(value) => state.friction_drag = value,
+        MotorSettingsMessage::AngularMoment(value) => state.angulat_moment_kgm2 = value,
     }
 }

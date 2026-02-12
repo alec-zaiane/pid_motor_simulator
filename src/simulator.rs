@@ -23,6 +23,7 @@ pub struct MotorControlTimeStep {
     pub position_rad: f64,
     pub velocity_rad_s: f64,
     pub applied_power_watts: f64,
+    #[allow(unused)]
     pub pid_return: PidReturn,
 }
 
@@ -42,15 +43,6 @@ impl SimulationResult {
 }
 
 impl SimulatorState {
-    pub fn new(length_seconds: f64) -> SimulatorState {
-        SimulatorState {
-            events: Vec::new(),
-            length_seconds,
-            simulation_hz: 100.0,
-            pid_update_hz: 50.0,
-        }
-    }
-
     pub fn add_event(&mut self, at_time_seconds: f64, target: Target) {
         self.remove_event(at_time_seconds); // Ensure only one event per time, janky but simple
         self.events.push(SimulatorEvent {
@@ -93,10 +85,11 @@ impl SimulatorState {
         for _ in 0..steps {
             // apply any active target for the current time
             if let Some(next_event) = events_iter.peek()
-                && next_event.at_time_seconds <= elapsed_time_seconds + 1e-12 {
-                    motor_controller.target = next_event.target;
-                    events_iter.next();
-                }
+                && next_event.at_time_seconds <= elapsed_time_seconds + 1e-12
+            {
+                motor_controller.target = next_event.target;
+                events_iter.next();
+            }
 
             // advance physics every dt
             motor_controller.tick_motor(dt_seconds);

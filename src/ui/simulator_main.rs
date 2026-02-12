@@ -7,7 +7,6 @@ use iced::widget::{column, row, text};
 
 use super::{SimulationResult, SimulatorState};
 
-
 #[allow(clippy::enum_variant_names)]
 pub enum SimulatorMessage {
     EventCreatorMessage(simulator_event_creator::Message),
@@ -111,17 +110,17 @@ pub fn update(state: &mut SimulatorMain, message: SimulatorMessage) {
         SimulatorMessage::VelocityPidMessage(msg) => {
             pid_weights_entry::update(&mut state.velocity_pid_state, msg);
             if let Some(motor_controller) = &mut state.motor_controller {
-                motor_controller.velocity_pid.weight.kp = state.velocity_pid_state.p_weight;
-                motor_controller.velocity_pid.weight.ki = state.velocity_pid_state.i_weight;
-                motor_controller.velocity_pid.weight.kd = state.velocity_pid_state.d_weight;
+                motor_controller.velocity_pid.weight.kp = state.velocity_pid_state.p;
+                motor_controller.velocity_pid.weight.ki = state.velocity_pid_state.i;
+                motor_controller.velocity_pid.weight.kd = state.velocity_pid_state.d;
             }
         }
         SimulatorMessage::PositionPidMessage(msg) => {
             pid_weights_entry::update(&mut state.position_pid_state, msg);
             if let Some(motor_controller) = &mut state.motor_controller {
-                motor_controller.position_pid.weight.kp = state.position_pid_state.p_weight;
-                motor_controller.position_pid.weight.ki = state.position_pid_state.i_weight;
-                motor_controller.position_pid.weight.kd = state.position_pid_state.d_weight;
+                motor_controller.position_pid.weight.kp = state.position_pid_state.p;
+                motor_controller.position_pid.weight.ki = state.position_pid_state.i;
+                motor_controller.position_pid.weight.kd = state.position_pid_state.d;
             }
         }
         SimulatorMessage::MotorSettingsMessage(msg) => {
