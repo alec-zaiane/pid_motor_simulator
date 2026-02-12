@@ -38,11 +38,15 @@ pub fn view(
         SimulatorEventType::VelocityTarget => "Target Angular Velocity (rad/s)",
     };
 
-    let time_slider = slider(
-        0.0..=true_time_max_seconds,
-        state.at_time_seconds_slider,
-        Message::TimePercentChanged,
-    );
+    let time_slider = row![
+        text("Time"),
+        slider(
+            0.0..=true_time_max_seconds,
+            state.at_time_seconds_slider,
+            Message::TimePercentChanged,
+        )
+    ]
+    .spacing(5);
     let pos = radio(
         "Position",
         SimulatorEventType::PositionTarget,
@@ -63,7 +67,15 @@ pub fn view(
     let create_button: iced::widget::Button<'_, Message> =
         button("Create Event").on_press(Message::CreateButtonPressed);
 
-    column![time_slider, pos, vel, value_entry_labeled, create_button].into()
+    column![
+        text("Event Creator").size(30),
+        time_slider,
+        pos,
+        vel,
+        value_entry_labeled,
+        create_button
+    ]
+    .into()
 }
 
 pub fn update(state: &mut SimulatorEventCreatorState, message: Message) -> Option<Message> {

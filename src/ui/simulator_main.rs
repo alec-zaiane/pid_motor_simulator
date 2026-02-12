@@ -88,9 +88,9 @@ pub fn view(state: &SimulatorMain) -> iced::Element<'_, SimulatorMessage> {
 
     column![
         title,
-        event_creator_view,
-        pids_view,
         motor_settings_view,
+        pids_view,
+        event_creator_view,
         plot_view
     ]
     .spacing(30)

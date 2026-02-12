@@ -1,7 +1,7 @@
 use iced::Element;
 use plotters_iced::{Chart, ChartBuilder, ChartWidget, DrawingBackend};
 
-use crate::simulator::{MotorControlTimeStep, SimulationResult, SimulatorEvent, SimulatorState};
+use crate::simulator::SimulationResult;
 
 pub enum Message {}
 
@@ -64,7 +64,8 @@ impl Chart<Message> for SimulationResult {
             .configure_series_labels()
             .background_style(&WHITE.mix(0.1))
             .border_style(&BLACK)
-            .draw();
+            .draw()
+            .expect("Failed to draw legend");
     }
 }
 
