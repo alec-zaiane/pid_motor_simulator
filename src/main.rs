@@ -21,7 +21,7 @@ impl BootFn<SimulatorMain, SimulatorMessage> for SimulatorMain {
 fn main() -> iced::Result {
     let motor = PhysicalMotor::default();
 
-    let controller = MotorController::new(motor, 50.0);
+    let controller = MotorController::new(motor, 10.0);
 
     let mut initial_state = SimulatorMain::default();
     initial_state.motor_controller = Some(controller);

@@ -71,10 +71,11 @@ pub fn view(state: &SimulatorMain) -> iced::Element<'_, SimulatorMessage> {
     .spacing(50);
 
     let motor_settings_view = column![
-        text("Motor Settings"),
+        text("Motor Settings").size(30),
         super::motor_settings::view(&state.motor_settings_state)
             .map(SimulatorMessage::MotorSettingsMessage)
-    ];
+    ]
+    .spacing(10);
 
     let plot_view = state
         .last_simulation
