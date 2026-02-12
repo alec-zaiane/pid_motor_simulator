@@ -65,22 +65,14 @@ impl SimulatorState {
             .retain(|event| (event.at_time_seconds - at_time_seconds).abs() > EPSILON);
     }
 
-    fn get_active_target(&self, time_seconds: f64) -> Option<Target> {
-        // Find the most recent event at or before the current time
-        // ie, what event is active at `time_seconds`?
-        self.events
-            .iter()
-            .filter(|event| event.at_time_seconds <= time_seconds)
-            .max_by(|a, b| a.at_time_seconds.partial_cmp(&b.at_time_seconds).unwrap())
-            .map(|event| event.target)
-    }
-
     pub fn simulate(&self, motor_controller: &mut MotorController) -> SimulationResult {
         let mut time_steps = Vec::new();
         let dt_seconds = 1.0 / self.simulation_hz;
         let pid_update_interval = 1.0 / self.pid_update_hz;
         let mut elapsed_time_seconds = 0.0;
         let mut time_since_last_pid = 0.0;
+
+        let mut motor_controller = motor_controller.clone(); // work on a copy to avoid mutating the original
 
         let sim_start = Instant::now();
 
@@ -94,10 +86,21 @@ impl SimulatorState {
             total: 0.0,
         };
 
+        // Sorting each simulation isn't super efficient :( TODO move to sort on insert
+        let sorted_events = {
+            let mut events = self.events.clone();
+            events.sort_by(|a, b| a.at_time_seconds.partial_cmp(&b.at_time_seconds).unwrap());
+            events
+        };
+        let mut events_iter = sorted_events.iter().peekable();
+
         for _ in 0..steps {
             // apply any active target for the current time
-            if let Some(target) = self.get_active_target(elapsed_time_seconds) {
-                motor_controller.target = target;
+            if let Some(next_event) = events_iter.peek() {
+                if next_event.at_time_seconds <= elapsed_time_seconds + 1e-12 {
+                    motor_controller.target = next_event.target;
+                    events_iter.next();
+                }
             }
 
             // advance physics every dt
@@ -126,7 +129,6 @@ impl SimulatorState {
             }
         }
 
-        println!("Simulation took {:?}", sim_start.elapsed());
         SimulationResult {
             total_time_seconds: elapsed_time_seconds,
             time_steps,

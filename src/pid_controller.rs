@@ -29,13 +29,18 @@ impl PidController {
         }
     }
 
-    pub fn update(&mut self, error: f64, dt_seconds: f64) -> PidReturn {
+    pub fn update(&mut self, error: f64, dt_seconds: f64, max_output: f64) -> PidReturn {
         // Proportional term
         let p = self.weight.kp * error;
 
         // Integral term
-        self.integral_error += error * dt_seconds;
-        self.integral_error *= 0.9999; // decay integral error to prevent windup
+        if let Some(prev_error) = self.previous_error {
+            if prev_error.abs() < max_output {
+                // only integrate error if we're not saturated, to prevent integral windup
+                self.integral_error += error * dt_seconds;
+            }
+        }
+        self.integral_error *= 0.999; // decay integral error to prevent windup
         let i = self.weight.ki * self.integral_error;
 
         // Derivative term

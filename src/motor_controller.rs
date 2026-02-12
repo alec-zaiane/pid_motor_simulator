@@ -27,8 +27,8 @@ impl MotorController {
             },
             previous_target: None,
             power_limit_watts,
-            velocity_pid: PidController::new(2.3, 8.5, 0.8),
-            position_pid: PidController::new(2.2, 0.9, 1.65),
+            velocity_pid: PidController::new(1.0, 0.0, 0.0),
+            position_pid: PidController::new(1.0, 0.0, 0.0),
         }
     }
 
@@ -37,7 +37,9 @@ impl MotorController {
         match self.target {
             Target::Position { target_angle_rad } => {
                 let error_radians = target_angle_rad - self.motor.position_rad;
-                let power_output = self.position_pid.update(error_radians, dt_seconds);
+                let power_output =
+                    self.position_pid
+                        .update(error_radians, dt_seconds, self.power_limit_watts);
                 let limited_power = power_output
                     .total
                     .clamp(-self.power_limit_watts, self.power_limit_watts);
@@ -50,7 +52,9 @@ impl MotorController {
             } => {
                 let error_rad_per_sec =
                     target_angular_velocity_rad_s - self.motor.angular_velocity_rad_s;
-                let power_output = self.velocity_pid.update(error_rad_per_sec, dt_seconds);
+                let power_output =
+                    self.velocity_pid
+                        .update(error_rad_per_sec, dt_seconds, self.power_limit_watts);
                 let limited_power = power_output
                     .total
                     .clamp(-self.power_limit_watts, self.power_limit_watts);
