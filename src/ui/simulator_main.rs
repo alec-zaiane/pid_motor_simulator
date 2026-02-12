@@ -52,19 +52,19 @@ pub fn view<'a>(state: &'a SimulatorMain) -> iced::Element<'a, SimulatorMessage>
 
     let event_creator_view =
         simulator_event_creator::view(&state.event_creator_state, state.state.length_seconds)
-            .map(|msg| SimulatorMessage::EventCreatorMessage(msg));
+            .map(SimulatorMessage::EventCreatorMessage);
 
     let pids_view = row![
         column![
             text("Velocity PID"),
             pid_weights_entry::view(&state.velocity_pid_state)
-                .map(|msg| SimulatorMessage::VelocityPidMessage(msg))
+                .map(SimulatorMessage::VelocityPidMessage)
         ]
         .spacing(5),
         column![
             text("Position PID"),
             pid_weights_entry::view(&state.position_pid_state)
-                .map(|msg| SimulatorMessage::PositionPidMessage(msg))
+                .map(SimulatorMessage::PositionPidMessage)
         ]
         .spacing(5),
     ]
@@ -73,7 +73,7 @@ pub fn view<'a>(state: &'a SimulatorMain) -> iced::Element<'a, SimulatorMessage>
     let plot_view = state
         .last_simulation
         .view()
-        .map(|msg| SimulatorMessage::PlotMessage(msg));
+        .map(SimulatorMessage::PlotMessage);
 
     column![title, event_creator_view, pids_view, plot_view]
         .spacing(30)
@@ -86,16 +86,13 @@ pub fn update(state: &mut SimulatorMain, message: SimulatorMessage) {
             if let Some(event_msg) =
                 simulator_event_creator::update(&mut state.event_creator_state, msg)
             {
-                match event_msg {
-                    simulator_event_creator::Message::EventCreated(event) => {
-                        state.state.add_event(event.at_time_seconds, event.target);
-                        dbg!("Added event", &event);
-                        println!(
-                            "{} event(s) in the simulator state",
-                            state.state.events.len()
-                        );
-                    }
-                    _ => {}
+                if let simulator_event_creator::Message::EventCreated(event) = event_msg {
+                    state.state.add_event(event.at_time_seconds, event.target);
+                    dbg!("Added event", &event);
+                    println!(
+                        "{} event(s) in the simulator state",
+                        state.state.events.len()
+                    );
                 }
             }
         }

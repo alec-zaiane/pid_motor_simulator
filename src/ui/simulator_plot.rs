@@ -36,7 +36,7 @@ impl Chart<Message> for SimulationResult {
             ))
             .expect("Failed to draw position line")
             .label("Position (rad)")
-            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &RED));
+            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], RED));
 
         chart
             .draw_series(LineSeries::new(
@@ -47,7 +47,7 @@ impl Chart<Message> for SimulationResult {
             ))
             .expect("Failed to draw velocity line")
             .label("Velocity (rad/s)")
-            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &BLUE));
+            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], BLUE));
 
         chart
             .draw_series(LineSeries::new(
@@ -58,7 +58,7 @@ impl Chart<Message> for SimulationResult {
             ))
             .expect("Failed to draw power line")
             .label("Applied Power (W)")
-            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &GREEN));
+            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], GREEN));
     }
 }
 

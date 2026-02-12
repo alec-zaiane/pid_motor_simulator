@@ -62,8 +62,7 @@ pub fn view(
     let value_entry_labeled = row![value_entry, text(target_label)].spacing(10);
 
     let create_button: iced::widget::Button<'_, Message> = button("Create Event")
-        .on_press(Message::CreateButtonPressed)
-        .into();
+        .on_press(Message::CreateButtonPressed);
 
     column![time_slider, pos, vel, value_entry_labeled, create_button].into()
 }
