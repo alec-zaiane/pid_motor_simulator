@@ -59,6 +59,12 @@ impl Chart<Message> for SimulationResult {
             .expect("Failed to draw power line")
             .label("Applied Power (W)")
             .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], GREEN));
+
+        chart
+            .configure_series_labels()
+            .background_style(&WHITE.mix(0.1))
+            .border_style(&BLACK)
+            .draw();
     }
 }
 

@@ -1,3 +1,4 @@
+use super::motor_settings;
 use super::pid_weights_entry;
 use super::simulator_event_creator;
 use super::simulator_plot;
@@ -17,6 +18,7 @@ pub enum SimulatorMessage {
     VelocityPidMessage(pid_weights_entry::PidWeightsEntryMessage),
     PositionPidMessage(pid_weights_entry::PidWeightsEntryMessage),
     PlotMessage(simulator_plot::Message),
+    MotorSettingsMessage(motor_settings::MotorSettingsMessage),
 }
 
 #[derive(Debug, Clone)]
@@ -25,6 +27,7 @@ pub struct SimulatorMain {
     event_creator_state: simulator_event_creator::SimulatorEventCreatorState,
     velocity_pid_state: pid_weights_entry::PidWeightsEntryState,
     position_pid_state: pid_weights_entry::PidWeightsEntryState,
+    motor_settings_state: motor_settings::MotorSettingsState,
 
     pub motor_controller: Option<MotorController>,
     last_simulation: SimulationResult,
@@ -41,6 +44,7 @@ impl Default for SimulatorMain {
                 pid_update_hz: 50.0,
             },
             event_creator_state: simulator_event_creator::SimulatorEventCreatorState::default(),
+            motor_settings_state: motor_settings::MotorSettingsState::default(),
             velocity_pid_state: pid_weights_entry::PidWeightsEntryState::default(),
             position_pid_state: pid_weights_entry::PidWeightsEntryState::default(),
             motor_controller: None,
@@ -71,14 +75,26 @@ pub fn view(state: &SimulatorMain) -> iced::Element<'_, SimulatorMessage> {
     ]
     .spacing(50);
 
+    let motor_settings_view = column![
+        text("Motor Settings"),
+        super::motor_settings::view(&state.motor_settings_state)
+            .map(SimulatorMessage::MotorSettingsMessage)
+    ];
+
     let plot_view = state
         .last_simulation
         .view()
         .map(SimulatorMessage::PlotMessage);
 
-    column![title, event_creator_view, pids_view, plot_view]
-        .spacing(30)
-        .into()
+    column![
+        title,
+        event_creator_view,
+        pids_view,
+        motor_settings_view,
+        plot_view
+    ]
+    .spacing(30)
+    .into()
 }
 
 pub fn update(state: &mut SimulatorMain, message: SimulatorMessage) {
@@ -110,6 +126,15 @@ pub fn update(state: &mut SimulatorMain, message: SimulatorMessage) {
                 motor_controller.position_pid.weight.kp = state.position_pid_state.p_weight;
                 motor_controller.position_pid.weight.ki = state.position_pid_state.i_weight;
                 motor_controller.position_pid.weight.kd = state.position_pid_state.d_weight;
+            }
+        }
+        SimulatorMessage::MotorSettingsMessage(msg) => {
+            motor_settings::update(&mut state.motor_settings_state, msg);
+            if let Some(motor_controller) = &mut state.motor_controller {
+                motor_controller.motor.friction_drag = state.motor_settings_state.friction_drag;
+                motor_controller.motor.angular_moment_kgm2 =
+                    state.motor_settings_state.angulat_moment_kgm2;
+                motor_controller.power_limit_watts = state.motor_settings_state.max_power_watts;
             }
         }
     }

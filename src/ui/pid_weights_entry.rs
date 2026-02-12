@@ -1,6 +1,6 @@
-use iced_aw::NumberInput;
-use iced::widget::{column, row, text};
 use iced::Element;
+use iced::widget::{column, row, text};
+use iced_aw::NumberInput;
 
 #[derive(Debug, Clone, Copy)]
 pub struct PidWeightsEntryState {
@@ -19,7 +19,7 @@ impl Default for PidWeightsEntryState {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub enum PidWeightsEntryMessage {
     PWeightChanged(f64),
     IWeightChanged(f64),
@@ -27,9 +27,12 @@ pub enum PidWeightsEntryMessage {
 }
 
 pub fn view(state: &PidWeightsEntryState) -> Element<'_, PidWeightsEntryMessage> {
-    let p_entry = NumberInput::new(&state.p_weight, .., PidWeightsEntryMessage::PWeightChanged).step(0.1);
-    let i_entry = NumberInput::new(&state.i_weight, .., PidWeightsEntryMessage::IWeightChanged).step(0.1);
-    let d_entry = NumberInput::new(&state.d_weight, .., PidWeightsEntryMessage::DWeightChanged).step(0.1);
+    let p_entry =
+        NumberInput::new(&state.p_weight, .., PidWeightsEntryMessage::PWeightChanged).step(0.1);
+    let i_entry =
+        NumberInput::new(&state.i_weight, .., PidWeightsEntryMessage::IWeightChanged).step(0.1);
+    let d_entry =
+        NumberInput::new(&state.d_weight, .., PidWeightsEntryMessage::DWeightChanged).step(0.1);
 
     row![
         column![text("P"), p_entry].spacing(5),
