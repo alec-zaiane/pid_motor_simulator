@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 chrono = "0.4.43"
-inquire = "0.9.3"
-plotly = "0.14.0"
-uom = "0.37.0"
+iced = "0.14.0"
+iced_aw = "0.13.0"
+plotters = "0.3.7"
+plotters-iced = { package = "plotters-iced2", version = "0.14.0" }

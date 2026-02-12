@@ -1,0 +1,63 @@
+use plotters_iced::{Chart, ChartWidget, DrawingBackend, ChartBuilder};
+
+use crate::simulator::{SimulatorState, SimulatorEvent, SimulationResult, MotorControlTimeStep};
+
+pub enum Message {}
+
+impl Chart<Message> for SimulationResult {
+    type State = ();
+    fn build_chart<DB: DrawingBackend>(&self, _state: &Self::State, mut chart: ChartBuilder<DB>) {
+        use plotters::prelude::*;
+
+        let x_range = 0.0..self.total_time_seconds;
+        let y_range = -10.0..10.0; // TODO make this dynamic based on the data
+
+        let mut chart = chart
+            .x_label_area_size(40)
+            .y_label_area_size(40)
+            .margin(10)
+            .build_cartesian_2d(x_range, y_range)
+            .expect("Failed to build chart");
+
+        chart
+            .configure_mesh()
+            .x_desc("Time (s)")
+            .y_desc("Value")
+            .draw()
+            .expect("Failed to draw mesh");
+
+        chart
+            .draw_series(LineSeries::new(
+                self.time_steps
+                    .iter()
+                    .map(|step| (step.time_seconds, step.position_rad)),
+                &RED,
+            ))
+            .expect("Failed to draw position line")
+            .label("Position (rad)")
+            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &RED));
+        
+        chart
+            .draw_series(LineSeries::new(
+                self.time_steps
+                    .iter()
+                    .map(|step| (step.time_seconds, step.velocity_rad_s)),
+                &BLUE,
+            ))
+            .expect("Failed to draw velocity line")
+            .label("Velocity (rad/s)")
+            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &BLUE));
+
+        chart
+            .draw_series(LineSeries::new(
+                self.time_steps
+                    .iter()
+                    .map(|step| (step.time_seconds, step.applied_power_watts)),
+                &GREEN,
+            ))
+            .expect("Failed to draw power line")
+            .label("Applied Power (W)")
+            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &GREEN));
+
+    }
+}
