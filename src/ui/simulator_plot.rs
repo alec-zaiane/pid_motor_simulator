@@ -62,8 +62,8 @@ impl Chart<Message> for SimulationResult {
 
         chart
             .configure_series_labels()
-            .background_style(&WHITE.mix(0.1))
-            .border_style(&BLACK)
+            .background_style(WHITE.mix(0.1))
+            .border_style(BLACK)
             .draw()
             .expect("Failed to draw legend");
     }

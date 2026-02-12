@@ -2,15 +2,11 @@ use super::motor_settings;
 use super::pid_weights_entry;
 use super::simulator_event_creator;
 use super::simulator_plot;
-use crate::motor_controller::{MotorController, Target};
-use crate::physical_motor::PhysicalMotor;
-use iced::Element;
-use iced::widget::{button, column, container, radio, row, slider, text};
-use iced::{Renderer, Theme};
+use crate::motor_controller::MotorController;
+use iced::widget::{column, row, text};
 
 use super::{SimulationResult, SimulatorState};
 
-use plotters_iced::ChartWidget;
 
 #[allow(clippy::enum_variant_names)]
 pub enum SimulatorMessage {

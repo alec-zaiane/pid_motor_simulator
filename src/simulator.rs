@@ -1,6 +1,6 @@
 use crate::motor_controller::{MotorController, Target};
 use crate::pid_controller::PidReturn;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 #[derive(Debug, Clone)]
 pub struct SimulatorState {
@@ -76,7 +76,7 @@ impl SimulatorState {
 
         let mut motor_controller = motor_controller.clone(); // work on a copy to avoid mutating the original
 
-        let sim_start = Instant::now();
+        let _sim_start = Instant::now();
 
         // deterministic stepping loop
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -92,12 +92,11 @@ impl SimulatorState {
 
         for _ in 0..steps {
             // apply any active target for the current time
-            if let Some(next_event) = events_iter.peek() {
-                if next_event.at_time_seconds <= elapsed_time_seconds + 1e-12 {
+            if let Some(next_event) = events_iter.peek()
+                && next_event.at_time_seconds <= elapsed_time_seconds + 1e-12 {
                     motor_controller.target = next_event.target;
                     events_iter.next();
                 }
-            }
 
             // advance physics every dt
             motor_controller.tick_motor(dt_seconds);

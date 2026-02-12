@@ -108,6 +108,6 @@ pub fn update(state: &mut SimulatorEventCreatorState, message: Message) -> Optio
             };
             Some(Message::EventCreated(event))
         }
-        Message::EventCreated(event) => None,
+        Message::EventCreated(_event) => None,
     }
 }

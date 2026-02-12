@@ -34,12 +34,11 @@ impl PidController {
         let p = self.weight.kp * error;
 
         // Integral term
-        if let Some(prev_error) = self.previous_error {
-            if prev_error.abs() < max_output {
+        if let Some(prev_error) = self.previous_error
+            && prev_error.abs() < max_output {
                 // only integrate error if we're not saturated, to prevent integral windup
                 self.integral_error += error * dt_seconds;
             }
-        }
         self.integral_error *= 0.999; // decay integral error to prevent windup
         let i = self.weight.ki * self.integral_error;
 
