@@ -42,7 +42,7 @@ impl Chart<Message> for SimulationResult {
                 self.time_steps
                     .iter()
                     .map(|step| (step.time_seconds, step.position_rad)),
-                position_style.clone(),
+                position_style,
             ))
             .expect("Failed to draw position line")
             .label("Position (rad)")
@@ -53,7 +53,7 @@ impl Chart<Message> for SimulationResult {
                 self.time_steps
                     .iter()
                     .map(|step| (step.time_seconds, step.velocity_rad_s)),
-                velocity_style.clone(),
+                velocity_style,
             ))
             .expect("Failed to draw velocity line")
             .label("Velocity (rad/s)")
@@ -85,8 +85,8 @@ impl Chart<Message> for SimulationResult {
                 .draw_series(std::iter::once(PathElement::new(
                     vec![(x, y), (x, y - 2.0)],
                     match event.target {
-                        Target::Position { .. } => position_style.clone(),
-                        Target::Velocity { .. } => velocity_style.clone(),
+                        Target::Position { .. } => position_style,
+                        Target::Velocity { .. } => velocity_style,
                     },
                 )))
                 .expect("Failed to draw event marker");
