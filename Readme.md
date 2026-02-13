@@ -19,7 +19,9 @@ The UI is separated into three sections
         - Position (Red)
         - Velocity (Blue)
         - Applied Power (Green)
-
+    - Events are shown with vertical ticks at the time where they happen, in the colour of their target
+        - Position targets are red
+        - Velocity targets are blue
 
 To Reset the UI, Restart the app
 

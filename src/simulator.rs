@@ -30,6 +30,7 @@ pub struct MotorControlTimeStep {
 #[derive(Debug, Clone)]
 pub struct SimulationResult {
     pub total_time_seconds: f64,
+    pub events: Vec<SimulatorEvent>,
     pub time_steps: Vec<MotorControlTimeStep>,
 }
 
@@ -37,6 +38,7 @@ impl SimulationResult {
     pub fn empty(length_seconds: f64) -> SimulationResult {
         SimulationResult {
             total_time_seconds: length_seconds,
+            events: Vec::new(),
             time_steps: Vec::new(),
         }
     }
@@ -119,6 +121,7 @@ impl SimulatorState {
 
         SimulationResult {
             total_time_seconds: elapsed_time_seconds,
+            events: self.events.clone(),
             time_steps,
         }
     }
